@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="male">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tiêu Chuẩn Chọn Người Yêu — Sài Gòn Edition (PWA)</title>
+  <meta name="description" content="Mô hình thống kê khoa học ước lượng số người đáp ứng tiêu chuẩn chọn người yêu tại TP.HCM (Sài Gòn cũ 9,54M & TP.HCM mới 14,05M)." />
+
+  <!-- PWA & Mobile Full-Screen Meta -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b1024" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sài Gòn Gu" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER & DUAL MODE -->
+    <header class="top-header">
+      <div class="brand-row">
+        <div class="brand-title-wrap">
+          <img src="./icons/icon.svg" alt="Logo Sài Gòn Gu" class="brand-logo" width="44" height="44" />
+          <div>
+            <h1 class="brand-title">Tiêu Chuẩn Chọn Người Yêu · <span>Sài Gòn Edition</span></h1>
+            <p class="brand-sub">Mô hình xác suất thống kê khoa học (GSO 2024–2025 · Viện Dinh dưỡng · HCDC)</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="ghost-btn install-btn hidden" id="btnInstallPwa">
+            📲 Cài App PWA
+          </button>
+          <button type="button" class="ghost-btn" id="btnOpenMethod">
+            📐 Cơ sở khoa học
+          </button>
+        </div>
+      </div>
+
+      <!-- Dual Mode + Population Switch -->
+      <div class="control-strip">
+        <div class="dual-mode-switch" id="dualModeSwitch" data-mode="male" role="tablist" aria-label="Chọn giới tính mục tiêu">
+          <div class="dual-mode-slider" aria-hidden="true"></div>
+          <button type="button" class="mode-btn active" id="btnModeMale" data-mode="male" role="tab" aria-selected="true">
+            <span>♂️</span> Tìm Bạn Trai (Nam)
+          </button>
+          <button type="button" class="mode-btn" id="btnModeFemale" data-mode="female" role="tab" aria-selected="false">
+            <span>♀️</span> Tìm Bạn Gái (Nữ)
+          </button>
+        </div>
+
+        <div class="pop-switch" role="group" aria-label="Chọn quy mô dân số TP.HCM">
+          <button type="button" class="pop-btn active" id="btnPopNew" data-pop="new_hcmc">
+            <div class="pop-btn-top">
+              <span class="pop-btn-title">TP.HCM mới (2025)</span>
+              <span class="pop-btn-num mono-num">14,05M</span>
+            </div>
+            <span class="pop-btn-desc">Sau sáp nhập TP.HCM + Bình Dương + BR-VT</span>
+          </button>
+          <button type="button" class="pop-btn" id="btnPopOld" data-pop="old_saigon">
+            <div class="pop-btn-top">
+              <span class="pop-btn-title">Sài Gòn cũ</span>
+              <span class="pop-btn-num mono-num">9,54M</span>
+            </div>
+            <span class="pop-btn-desc">22 quận, huyện &amp; TP. Thủ Đức (GSO 2024)</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 PRESETS CHỌN NHANH -->
+    <section class="presets-section" aria-label="Preset chọn nhanh">
+      <div class="section-micro-label">
+        <span>⚡ Chọn nhanh 4 hồ sơ mẫu</span>
+        <button type="button" class="tick-btn" id="btnResetFilters">↺ Đặt lại mặc định</button>
+      </div>
+      <div class="presets-grid" id="presetsGrid"></div>
+    </section>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="main-grid">
+      <!-- LEFT COLUMN: 5 FILTER GROUPS -->
+      <div class="filters-column">
+
+        <!-- 1. NHÂN KHẨU HỌC & HỌC VẤN -->
+        <section class="glass-card" aria-labelledby="sec1Title">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-step-badge">1</div>
+              <div>
+                <h2 class="card-title" id="sec1Title">Nhân khẩu học &amp; Học vấn</h2>
+                <p class="card-subtitle">Tháp dân số TP.HCM, hàm sống còn độc thân (GSO 2024) &amp; phổ học vấn 2025</p>
+              </div>
+            </div>
+            <span class="stat-pill mono-num" id="pillStep12">—</span>
+          </div>
+
+          <!-- Độ tuổi -->
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <label class="filter-label">
+                Độ tuổi mong muốn
+                <span class="dist-tag">Tháp tuổi GSO 2024</span>
+              </label>
+              <span class="filter-value-highlight mono-num" id="valAgeRange">22 – 30 tuổi</span>
+            </div>
+            <div class="dual-range-wrap" id="ageRangeWrap">
+              <div class="dual-range-track"></div>
+              <div class="dual-range-fill" id="ageRangeFill"></div>
+              <input type="range" id="inputAgeMin" class="dual-range-input" min="18" max="60" value="22" aria-label="Tuổi tối thiểu" />
+              <input type="range" id="inputAgeMax" class="dual-range-input" min="18" max="60" value="30" aria-label="Tuổi tối đa" />
+            </div>
+            <div class="range-scale-labels mono-num">
+              <span>18t</span><span>25t</span><span>35t</span><span>45t</span><span>60t</span>
+            </div>
+            <p class="filter-helper" id="helperAge"></p>
+          </div>
+
+          <!-- Tình trạng độc thân -->
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <span class="filter-label">
+                Tình trạng độc thân
+                <span class="dist-tag">Logistic Survival</span>
+              </span>
+              <span class="filter-value-highlight mono-num" id="valSingleProb">—</span>
+            </div>
+            <div class="chip-group" id="singleModeGroup"></div>
+            <p class="filter-helper" id="helperSingle"></p>
+          </div>
+
+          <!-- Khu vực sinh sống -->
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <span class="filter-label">
+                Khu vực sinh sống
+                <span class="dist-tag">Tỷ trọng dân số thực</span>
+              </span>
+              <span class="filter-value-highlight mono-num" id="valRegionShare">100%</span>
+            </div>
+            <div class="chip-group" id="regionsGroup"></div>
+            <p class="filter-helper">Chọn "Tất cả" hoặc chạm để chọn nhiều cụm quận/khu vực cùng lúc.</p>
+          </div>
+
+          <!-- Học vấn 6 mốc -->
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <span class="filter-label">
+                Trình độ học vấn (6 mốc)
+                <span class="dist-tag">UBND TP.HCM 5/2025</span>
+              </span>
+              <span class="filter-value-highlight mono-num" id="valEduProb">—</span>
+            </div>
+            <div class="tier-grid" id="educationGrid"></div>
+          </div>
+        </section>
+
+        <!-- 2. NGOẠI HÌNH -->
+        <section class="glass-card" aria-labelledby="sec2Title">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-step-badge">2</div>
+              <div>
+                <h2 class="card-title" id="sec2Title">Ngoại hình &amp; Phong cách</h2>
+                <p class="card-subtitle">Phân phối chuẩn Gaussian, BMI HCDC TP.HCM &amp; hiệu chỉnh tương quan Copula</p>
+              </div>
+            </div>
+            <span class="stat-pill mono-num" id="pillAppearance">—</span>
+          </div>
+
+          <!-- Chiều cao Gaussian -->
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <label class="filter-label" for="inputHeight">
+                Chiều cao tối thiểu
+                <span class="dist-tag">Gaussian N(μ, σ²)</span>
+              </label>
+              <span class="filter-value-highlight mono-num" id="valHeight">≥ 170 cm</span>
+            </div>
+            <input type="range" id="inputHeight" class="styled-range" min="155" max="190" step="1" value="170" />
+            <div class="range-scale-labels mono-num" id="heightScaleLabels">
+              <span>155cm</span><span>165cm</span><span>175cm</span><span>185cm</span><span>190cm</span>
+            </div>
+            <div class="mini-chart-box">
+              <svg class="mini-chart-svg" id="svgHeightChart" viewBox="0 0 360 80" preserveAspectRatio="none" aria-label="Biểu đồ phân phối chuẩn chiều cao"></svg>
+              <div class="mini-chart-meta" id="heightChartMeta"></div>
+            </div>
+          </div>
+
+          <!-- Nhan sắc 6 bậc -->
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <span class="filter-label">
+                Nhan sắc / Visual (6 bậc)
+                <span class="dist-tag">Normal z-score</span>
+              </span>
+              <span class="filter-value-highlight mono-num" id="valBeauty">—</span>
+            </div>
+            <div class="tier-grid" id="beautyGrid"></div>
+          </div>
+
+          <!-- Vóc dáng 6 mốc trực quan -->
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <span class="filter-label">
+                Vóc dáng (6 mốc trực quan)
+                <span class="dist-tag">BMI WHO Châu Á / HCDC</span>
+              </span>
+              <span class="filter-value-highlight mono-num" id="valBody">—</span>
+            </div>
+            <div class="visual-card-grid" id="bodyGrid"></div>
+          </div>
+
+          <!-- Ăn mặc & Grooming 6 mốc trực quan -->
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <span class="filter-label">
+                Ăn mặc &amp; Grooming (6 mốc trực quan)
+                <span class="dist-tag">Log-Normal Quantiles</span>
+              </span>
+              <span class="filter-value-highlight mono-num" id="valGrooming">—</span>
+            </div>
+            <div class="visual-card-grid" id="groomingGrid"></div>
+          </div>
+        </section>
+
+        <!-- 3. TÀI CHÍNH & TÀI SẢN -->
+        <section class="glass-card" aria-labelledby="sec3Title">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-step-badge">3</div>
+              <div>
+                <h2 class="card-title" id="sec3Title">Tài chính &amp; Tài sản</h2>
+                <p class="card-subtitle">Log-Normal–Pareto (GSO VHLSS, Gini ~0,41) điều kiện theo tuổi &amp; học vấn</p>
+              </div>
+            </div>
+            <span class="stat-pill mono-num" id="pillFinance">—</span>
+          </div>
+
+          <!-- Thu nhập hàng tháng -->
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <label class="filter-label" for="inputIncome">
+                Thu nhập tối thiểu / tháng
+                <span class="dist-tag">Log-Normal + Pareto Tail</span>
+              </label>
+              <span class="filter-value-highlight mono-num" id="valIncome">≥ 15 triệu</span>
+            </div>
+            <input type="range" id="inputIncome" class="styled-range" min="0" max="150" step="1" value="15" />
+            <div class="quick-ticks" id="incomeQuickTicks">
+              <button type="button" class="tick-btn" data-inc="0">Bất kỳ</button>
+              <button type="button" class="tick-btn" data-inc="10">10tr</button>
+              <button type="button" class="tick-btn" data-inc="15">15tr</button>
+              <button type="button" class="tick-btn" data-inc="25">25tr</button>
+              <button type="button" class="tick-btn" data-inc="40">40tr</button>
+              <button type="button" class="tick-btn" data-inc="70">70tr</button>
+              <button type="button" class="tick-btn" data-inc="100">100tr+</button>
+            </div>
+            <div class="mini-chart-box">
+              <svg class="mini-chart-svg" id="svgIncomeChart" viewBox="0 0 360 80" preserveAspectRatio="none" aria-label="Biểu đồ phân phối thu nhập Log-Normal Pareto"></svg>
+              <div class="mini-chart-meta" id="incomeChartMeta"></div>
+            </div>
+          </div>
+
+          <!-- Tài sản -->
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <span class="filter-label">
+                Tài sản &amp; Nền tảng tài chính
+                <span class="dist-tag">Có điều kiện theo thu nhập</span>
+              </span>
+              <span class="filter-value-highlight mono-num" id="valAssetsProb">100%</span>
+            </div>
+            <div class="check-grid" id="assetsGrid"></div>
+          </div>
+        </section>
+
+        <!-- 4. LỐI SỐNG & TÍNH CÁCH -->
+        <section class="glass-card" aria-labelledby="sec4Title">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-step-badge">4</div>
+              <div>
+                <h2 class="card-title" id="sec4Title">Lối sống &amp; Tính cách</h2>
+                <p class="card-subtitle">Số liệu WHO STEPS 2021, HCDC TP.HCM, GATS &amp; phân vị Big Five / EQ</p>
+              </div>
+            </div>
+            <span class="stat-pill mono-num" id="pillLifestyle">—</span>
+          </div>
+
+          <div class="check-grid" id="lifestyleGrid"></div>
+        </section>
+
+        <!-- 5. ĐỘ HỢP TẦN SỐ HAI CHIỀU -->
+        <section class="glass-card" aria-labelledby="sec5Title">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-step-badge">5</div>
+              <div>
+                <h2 class="card-title" id="sec5Title">Độ "hợp tần số" hai chiều</h2>
+                <p class="card-subtitle">Xác suất người đạt chuẩn cũng rung động lại bạn &amp; hợp tính cách</p>
+              </div>
+            </div>
+            <span class="stat-pill mono-num" id="pillChemistry">15%</span>
+          </div>
+
+          <div class="filter-block">
+            <div class="filter-label-row">
+              <label class="filter-label" for="inputChemistry">
+                Tỷ lệ thích nhau hai chiều
+                <span class="dist-tag">Columbia Speed Dating</span>
+              </label>
+              <span class="filter-value-highlight mono-num" id="valChemistry">15%</span>
+            </div>
+            <input type="range" id="inputChemistry" class="styled-range" min="1" max="100" step="1" value="15" />
+            <div class="quick-ticks" id="chemQuickTicks">
+              <button type="button" class="tick-btn" data-chem="5">5% (Cực khó hợp)</button>
+              <button type="button" class="tick-btn" data-chem="15">15% (Thực tế)</button>
+              <button type="button" class="tick-btn" data-chem="30">30% (Dễ mến)</button>
+              <button type="button" class="tick-btn" data-chem="50">50% (Rất cuốn)</button>
+              <button type="button" class="tick-btn" data-chem="100">100% (Bỏ qua)</button>
+            </div>
+            <p class="filter-helper">
+              Nghiên cứu Speed Dating (Fisman et al., ĐH Columbia) cho thấy tỷ lệ hai bên cùng thích nhau trung bình dao động 4%–15% ngay cả khi ngoại hình &amp; nền tảng đã phù hợp.
+            </p>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: RESULTS DASHBOARD -->
+      <aside class="results-column" id="resultsDashboard" aria-label="Kết quả thống kê">
+        <!-- HERO RESULT -->
+        <section class="glass-card hero-result-card">
+          <div class="hero-kicker" id="heroKicker">SỐ BẠN TRAI ĐẠT CHUẨN TẠI TP.HCM MỚI</div>
+          <div class="hero-number-row">
+            <span class="hero-number mono-num" id="heroCount">—</span>
+            <span class="hero-unit">người</span>
+          </div>
+          <div class="hero-kpi-grid">
+            <div class="kpi-cell">
+              <span class="kpi-label" id="kpiTargetLabel">% Tổng nam giới</span>
+              <span class="kpi-val mono-num" id="kpiPctTarget">—</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Xác suất gặp</span>
+              <span class="kpi-val mono-num" id="kpiOneInX">—</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-label">Trước lọc tần số</span>
+              <span class="kpi-val mono-num" id="kpiPreChem">—</span>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="primary-cta" id="btnOpenShare">
+              📸 Lưu ảnh kết quả (Share Card)
+            </button>
+            <button type="button" class="secondary-cta" id="btnCopySummary" title="Chép tóm tắt dạng chữ">
+              📋 Chép
+            </button>
+          </div>
+        </section>
+
+        <!-- DELULU METER -->
+        <section class="glass-card" aria-labelledby="deluluTitle">
+          <div class="card-header" style="margin-bottom: 8px;">
+            <div class="card-title-group">
+              <div>
+                <h2 class="card-title" id="deluluTitle">Delulu Meter · Chỉ số ảo tưởng</h2>
+                <p class="card-subtitle">Đánh giá theo thang logarit độ hiếm thực tế trên quần thể</p>
+              </div>
+            </div>
+          </div>
+          <div class="delulu-gauge-wrap">
+            <svg class="delulu-svg" viewBox="0 0 220 126" aria-label="Đồng hồ Delulu Meter">
+              <defs>
+                <linearGradient id="deluluGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#22c55e" />
+                  <stop offset="35%" stop-color="#38bdf8" />
+                  <stop offset="68%" stop-color="#f59e0b" />
+                  <stop offset="100%" stop-color="#ef4444" />
+                </linearGradient>
+              </defs>
+              <!-- Track arc -->
+              <path d="M 22 108 A 88 88 0 0 1 198 108" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="16" stroke-linecap="round" />
+              <!-- Value arc -->
+              <path id="deluluArcPath" d="M 22 108 A 88 88 0 0 1 198 108" fill="none" stroke="url(#deluluGrad)" stroke-width="16" stroke-linecap="round" stroke-dasharray="276.46" stroke-dashoffset="138" />
+              <!-- Needle -->
+              <g id="deluluNeedle" transform="rotate(-90 110 108)">
+                <line x1="110" y1="108" x2="110" y2="34" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" />
+                <circle cx="110" cy="108" r="7" fill="#ffffff" />
+              </g>
+            </svg>
+            <div class="delulu-score-readout mono-num" id="deluluScore">0/100</div>
+            <div class="delulu-tier-badge" id="deluluTierBadge">—</div>
+            <p class="delulu-comment" id="deluluComment">—</p>
+          </div>
+        </section>
+
+        <!-- PHỄU LỌC DÂN SỐ 7 BƯỚC -->
+        <section class="glass-card" aria-labelledby="funnelTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div>
+                <h2 class="card-title" id="funnelTitle">Phễu lọc dân số 7 bước</h2>
+                <p class="card-subtitle">Số người &amp; % còn lại qua từng lớp phân phối thống kê</p>
+              </div>
+            </div>
+          </div>
+          <div class="funnel-list" id="funnelList"></div>
+        </section>
+
+        <!-- GỢI Ý NỚI TIÊU CHUẨN THÔNG MINH -->
+        <section class="glass-card" aria-labelledby="relaxTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div>
+                <h2 class="card-title" id="relaxTitle">Gợi ý "Nới tiêu chuẩn" thông minh</h2>
+                <p class="card-subtitle">Top 3 tiêu chí đang cắt giảm mạnh nhất — thử nới 1 bậc</p>
+              </div>
+            </div>
+            <div class="relax-header-actions">
+              <button type="button" class="undo-btn hidden" id="btnUndoRelax">↩ Hoàn tác</button>
+            </div>
+          </div>
+          <div class="relax-list" id="relaxList"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        Sài Gòn Dating Stats (PWA) · Dữ liệu tham chiếu: Tổng cục Thống kê (GSO 2024–2025), UBND TP.HCM (5/2025),
+        Viện Dinh dưỡng Quốc gia, NCD-RisC, HCDC TP.HCM &amp; WHO STEPS 2021.
+      </p>
+    </footer>
+  </div>
+
+  <!-- MOBILE STICKY SUMMARY BAR -->
+  <div class="mobile-sticky-bar" id="mobileStickyBar">
+    <div class="sticky-left">
+      <span class="sticky-count mono-num" id="stickyCount">— người</span>
+      <span class="sticky-sub" id="stickyDelulu">Delulu —</span>
+    </div>
+    <button type="button" class="sticky-jump-btn" id="btnJumpResults">
+      Xem phễu &amp; Lưu ảnh ↓
+    </button>
+  </div>
+
+  <!-- MODAL: SHARE CARD PREVIEW -->
+  <div class="modal-backdrop hidden" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 class="modal-title" id="shareModalTitle">📸 Thẻ chia sẻ kết quả (Share Card)</h3>
+        <button type="button" class="modal-close" data-close-modal="shareModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="share-format-tabs">
+        <button type="button" class="chip-btn active" id="btnFmtStory" data-format="story" style="justify-content:center;">
+          📱 Story dọc (9:16)
+        </button>
+        <button type="button" class="chip-btn" id="btnFmtFeed" data-format="feed" style="justify-content:center;">
+          🖼️ Threads / Feed (4:5)
+        </button>
+      </div>
+      <div class="share-preview-box">
+        <img id="sharePreviewImg" class="share-preview-img" alt="Xem trước ảnh kết quả" />
+      </div>
+      <div class="share-modal-actions">
+        <button type="button" class="primary-cta" id="btnDownloadCard">⬇️ Tải ảnh PNG</button>
+        <button type="button" class="secondary-cta" id="btnNativeShare">📤 Chia sẻ ngay</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: SCIENTIFIC METHODOLOGY -->
+  <div class="modal-backdrop hidden" id="methodModal" role="dialog" aria-modal="true" aria-labelledby="methodModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 class="modal-title" id="methodModalTitle">📐 Cơ sở thống kê &amp; Phân phối khoa học</h3>
+        <button type="button" class="modal-close" data-close-modal="methodModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="method-list">
+        <div class="method-item">
+          <h4>1. Quy mô dân số &amp; Tích phân theo từng năm tuổi</h4>
+          <p>
+            Sử dụng 2 mốc hành chính: <strong>TP.HCM mới (14,05 triệu)</strong> sau phương án sáp nhập TP.HCM + Bình Dương + Bà Rịa - Vũng Tàu (2025) và <strong>Sài Gòn cũ (9,54 triệu)</strong> theo GSO 2024–2025. Tháp dân số TP.HCM có 74,2% trong nhóm 15–64 tuổi (Sở Y tế &amp; Cục Thống kê TP.HCM). Mô hình tích phân số học theo từng năm tuổi <code>a ∈ [ageMin, ageMax]</code> thay vì nhân thô.
+          </p>
+        </div>
+        <div class="method-item">
+          <h4>2. Hàm sống còn độc thân (Logistic Survival)</h4>
+          <p>
+            Khớp dữ liệu Điều tra dân số giữa kỳ GSO 2024: TP.HCM có tuổi kết hôn trung bình lần đầu cao nhất cả nước (<strong>Nam 31,5 tuổi</strong>, <strong>Nữ 28,8 tuổi</strong>; vùng Đông Nam Bộ/TP.HCM mới: Nam 30,7t, Nữ 27,9t). Với chế độ "Độc thân hoàn toàn", mô hình nhân thêm xác suất hiện không đang trong mối quan hệ hẹn hò.
+          </p>
+          <span class="method-formula">S(a) = p∞ + (1 - p∞) / [1 + exp((a - a50)/k)]</span>
+        </div>
+        <div class="method-item">
+          <h4>3. Chiều cao — Phân phối chuẩn Gaussian có hiệu ứng thế hệ</h4>
+          <p>
+            Dựa trên Tổng điều tra Dinh dưỡng Quốc gia (Viện Dinh dưỡng: thanh niên 18t toàn quốc Nam 168,1 cm, Nữ 156,2 cm; đô thị TP.HCM Nam ~169,0 cm σ = 6,0 cm, Nữ ~156,8 cm σ = 5,4 cm theo NCD-RisC), kèm hệ số secular trend giảm nhẹ ở các thế hệ sinh sớm hơn.
+          </p>
+          <span class="method-formula">P(H ≥ h | a) = 1 - Φ((h - μ(a)) / σ)</span>
+        </div>
+        <div class="method-item">
+          <h4>4. Thu nhập — Phân phối hỗn hợp Log-Normal – Pareto &amp; Đường cong Mincer</h4>
+          <p>
+            Khớp dữ liệu GSO VHLSS 2024–2025 tại TP.HCM (hệ số bất bình đẳng Gini đô thị ~0,41 tương ứng σ ≈ 0,75; phân vị ngũ phân 5 trên ~20 triệu/tháng). Phần đuôi siêu giàu nối trơn sang phân phối Pareto (α = 2,35). Trung vị thu nhập tự điều chỉnh theo tuổi (Mincer Earnings Profile), giới tính (gender wage gap ~0,89x), khu vực và <strong>tương quan học vấn ↔ thu nhập</strong> để tránh phạt kép.
+          </p>
+          <span class="method-formula">Y | (a, edu) ~ LogNormal(μ(a, edu), σ²) → Pareto(α)</span>
+        </div>
+        <div class="method-item">
+          <h4>5. Ngoại hình, Vóc dáng &amp; Lối sống (Chống phạt kép bằng Copula)</h4>
+          <p>
+            Vóc dáng tham chiếu HCDC TP.HCM (37,1% người trưởng thành 18–69t thừa cân/béo phì theo BMI ≥ 23 WHO châu Á; 42,4% thiếu vận động), có điều chỉnh Age-BMI Gradient (nhóm trẻ 18–32t có tỷ lệ cân đối cao hơn nhóm trung niên). Hút thuốc &amp; rượu bia lấy từ HCDC TP.HCM (nam hút 36,1%, nữ 2%) và WHO STEPS 2021 (nam uống rượu bia 64%, nữ 10%) kèm Socioeconomic Health Gradient theo học vấn. Mô hình áp dụng Copula tương quan dương cho Nhan sắc–Vóc dáng–Grooming (ρ ≈ 0,34), Tài sản–Thu nhập, và nhân tố chung tính cách Big Five GFP (ρ ≈ 0,36) để không phạt kép vô lý.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./stats-engine.js"></script>
+  <script src="./share-card.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
